@@ -1,0 +1,2726 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#2d5a27">
+    <title>Riogás - Sistema de Check List</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #fefcfa 0%, #f8f5f2 100%);
+            min-height: 100vh;
+            color: #333;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            -khtml-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 20px auto;
+            background: linear-gradient(135deg, #fefcfa 0%, #f8f5f2 100%);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #1e3a1a 0%, #2d5a27 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .title {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            font-weight: 300;
+            opacity: 0.9;
+            font-style: italic;
+        }
+        
+        .clock {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            text-align: right;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+        
+        .date {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        .time {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+        
+        .page {
+            display: none;
+            padding: 40px;
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #2d5a27;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .form-row.single {
+            grid-template-columns: 1fr;
+            justify-items: center;
+        }
+        
+        label {
+            display: block;
+            font-weight: 600;
+            color: #2d5a27;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+        
+        .required {
+            color: #e74c3c;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.3s ease;
+            background: white;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #4a7c59;
+            box-shadow: 0 0 0 3px rgba(74, 124, 89, 0.1);
+        }
+        
+        .km-calculation {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            border-left: 5px solid #4a7c59;
+        }
+        
+        .calculation-title {
+            font-weight: 600;
+            color: #2d5a27;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+        
+        .calculation-result {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .result-item {
+            background: linear-gradient(135deg, #fefcfa 0%, #f8f5f2 100%);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e8f5e8;
+        }
+        
+        .result-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .result-value {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #2d5a27;
+        }
+        
+        .button-container {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #e0e0e0;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #4a7c59 0%, #2d5a27 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 15px rgba(74, 124, 89, 0.3);
+            font-family: 'Poppins', sans-serif;
+            margin: 5px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(74, 124, 89, 0.4);
+            background: linear-gradient(135deg, #5a8c69 0%, #3d6a37 100%);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #d35400 0%, #e67e22 100%);
+            box-shadow: 0 4px 15px rgba(211, 84, 0, 0.3);
+        }
+        
+        .btn-secondary:hover {
+            box-shadow: 0 6px 20px rgba(211, 84, 0, 0.4);
+            background: linear-gradient(135deg, #e67e22 0%, #f39c12 100%);
+        }
+        
+        .verification-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .verification-item {
+            background: linear-gradient(135deg, #fefcfa 0%, #f8f5f2 100%);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            border-left: 5px solid #4a7c59;
+        }
+        
+        .item-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #2d5a27;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .status-options {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .status-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            padding: 8px 15px;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .status-option:hover {
+            background: rgba(74, 124, 89, 0.1);
+        }
+        
+        .status-option.ok {
+            color: #27ae60;
+        }
+        
+        .status-option.atencao {
+            color: #f39c12;
+        }
+        
+        .status-option.problema {
+            color: #e74c3c;
+        }
+        
+        .status-option input[type="radio"] {
+            width: 32px;
+            height: 32px;
+            margin: 0;
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            border: 2px solid #ccc;
+            border-radius: 4px;
+            background: white;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .status-option input[type="radio"]:checked {
+            border-color: #ccc;
+            background: white;
+        }
+        
+        .status-option input[type="radio"]:checked::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 28px;
+            font-weight: bold;
+        }
+        
+        .status-option input[type="radio"]:checked + span {
+            font-weight: 600;
+        }
+        
+        .status-option.ok input[type="radio"]:checked::after {
+            color: #27ae60;
+        }
+        
+        .status-option.atencao input[type="radio"]:checked::after {
+            color: #f39c12;
+        }
+        
+        .status-option.problema input[type="radio"]:checked::after {
+            color: #e74c3c;
+        }
+        
+        .item-observations {
+            margin-top: 15px;
+        }
+        
+        .item-observations textarea {
+            min-height: 80px;
+            font-size: 0.95rem;
+        }
+        
+        .action-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .action-btn {
+            background: linear-gradient(135deg, #4a7c59 0%, #2d5a27 100%);
+            color: white;
+            border: none;
+            padding: 20px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 4px 15px rgba(74, 124, 89, 0.3);
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(74, 124, 89, 0.4);
+        }
+        
+        .whatsapp-btn {
+            background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
+            box-shadow: 0 4px 15px rgba(37, 211, 102, 0.3);
+        }
+        
+        .whatsapp-btn:hover {
+            box-shadow: 0 6px 20px rgba(37, 211, 102, 0.4);
+        }
+        
+        .copy-btn {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        }
+        
+        .copy-btn:hover {
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+        }
+        
+        .btn-icon {
+            font-size: 1.8rem;
+            line-height: 1;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 3000;
+        }
+        
+        .modal-content {
+            background: linear-gradient(135deg, #fefcfa 0%, #f8f5f2 100%);
+            padding: 30px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 600px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            font-family: 'Poppins', sans-serif;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-content h2 {
+            color: #2d5a27;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+        
+        .modal input {
+            width: 80%;
+            padding: 12px 16px;
+            margin: 10px 0;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.3s ease;
+        }
+        
+        .modal input:focus {
+            outline: none;
+            border-color: #4a7c59;
+            box-shadow: 0 0 0 3px rgba(74, 124, 89, 0.1);
+        }
+        
+        #mensagemErro {
+            color: #e74c3c;
+            font-weight: 600;
+            margin: 10px 0;
+            display: none;
+        }
+        
+        .report-item {
+            background: linear-gradient(135deg, #fefcfa 0%, #f8f5f2 100%);
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .report-item:hover {
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            transform: translateY(-2px);
+        }
+        
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .report-title {
+            font-weight: 600;
+            color: #2d5a27;
+            font-size: 1.1rem;
+        }
+        
+        .report-date {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .report-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+        }
+        
+        .report-info span {
+            color: #666;
+        }
+        
+        .report-status {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+        }
+        
+        .status-count {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .report-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+        
+        .report-btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        .report-btn.view {
+            background: #4a7c59;
+            color: white;
+        }
+        
+        .report-btn.view:hover {
+            background: #3d6a47;
+        }
+        
+        .report-btn.print {
+            background: #3498db;
+            color: white;
+        }
+        
+        .report-btn.print:hover {
+            background: #2980b9;
+        }
+        
+        .report-btn.delete {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .report-btn.delete:hover {
+            background: #c82333;
+        }
+        
+        .modern-btn {
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .btn-word {
+            background: linear-gradient(135deg, #2b579a 0%, #1e3a8a 100%);
+            color: white;
+        }
+        
+        .btn-word:hover {
+            background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(43, 87, 154, 0.3);
+        }
+        
+        .btn-delete {
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+            color: white;
+        }
+        
+        .btn-delete:hover {
+            background: linear-gradient(135deg, #b91c1c 0%, #991b1b 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+        }
+        
+        .btn-back {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            color: white;
+        }
+        
+        .btn-back:hover {
+            background: linear-gradient(135deg, #047857 0%, #065f46 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3);
+        }
+        
+        .empty-reports {
+            text-align: center;
+            color: #666;
+            font-style: italic;
+            padding: 40px 20px;
+        }
+        
+        .confirm-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            justify-content: center;
+            align-items: center;
+            z-index: 4000;
+        }
+        
+        .confirm-content {
+            background: linear-gradient(135deg, #fefcfa 0%, #f8f5f2 100%);
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            max-width: 400px;
+            width: 90%;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        .confirm-content h3 {
+            color: #d83b01;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+        
+        .confirm-content p {
+            color: #333;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+        
+        .confirm-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 25px;
+        }
+        
+        .confirm-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Poppins', sans-serif;
+            min-width: 100px;
+        }
+        
+        .confirm-btn.yes {
+            background: linear-gradient(135deg, #d83b01 0%, #a62a00 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(216, 59, 1, 0.3);
+        }
+        
+        .confirm-btn.yes:hover {
+            background: linear-gradient(135deg, #a62a00 0%, #8b2300 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(216, 59, 1, 0.4);
+        }
+        
+        .confirm-btn.no {
+            background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(108, 117, 125, 0.3);
+        }
+        
+        .confirm-btn.no:hover {
+            background: linear-gradient(135deg, #495057 0%, #343a40 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(108, 117, 125, 0.4);
+        }
+        
+        .report-details {
+            text-align: left;
+            color: #555;
+            line-height: 1.5;
+            max-width: 100%;
+        }
+        
+        .info-section {
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            width: 100%;
+            min-width: 0;
+            margin-bottom: 20px;
+        }
+        
+        .info-section h3 {
+            color: #2d5a27;
+            font-size: 1.1rem;
+            margin-bottom: 12px;
+            border-left: 4px solid #2d5a27;
+            padding-left: 12px;
+            font-weight: 600;
+            line-height: 1.3;
+        }
+        
+        .info-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .info-list li {
+            background: white;
+            padding: 8px 12px;
+            margin-bottom: 6px;
+            border-radius: 6px;
+            border-left: 3px solid #2d5a27;
+            font-size: 0.95rem;
+            line-height: 1.4;
+            word-wrap: break-word;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .info-label {
+            font-weight: 600;
+            color: #2d5a27;
+            margin-right: 8px;
+        }
+        
+        .info-value {
+            color: #333;
+        }
+        
+        .summary-box {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border: 2px solid #2d5a27;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            min-width: 0;
+            margin-bottom: 20px;
+        }
+        
+        .summary-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #2d5a27;
+            margin-bottom: 15px;
+        }
+        
+        .summary-stats {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .stat-item {
+            background: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 500;
+        }
+        
+        .close-modal {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        .close-modal:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+        }
+        
+        .stat-number {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #2d5a27;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .overall-status {
+            font-size: 1rem;
+            font-weight: 600;
+            padding: 8px 12px;
+            border-radius: 8px;
+            background: white;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .verification-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .verification-table th {
+            background: linear-gradient(135deg, #2d5a27 0%, #1e3a1a 100%);
+            color: white;
+            padding: 12px 8px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.9rem;
+            border-bottom: 2px solid #1e3a1a;
+        }
+        
+        .verification-table td {
+            padding: 10px 8px;
+            border: 1px solid #e0e0e0;
+            font-size: 0.85rem;
+            vertical-align: top;
+            line-height: 1.4;
+        }
+        
+        .verification-table tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+        
+        .verification-table tr:hover {
+            background: #e8f5e8;
+        }
+        
+        .table-section {
+            margin-top: 20px;
+        }
+        
+        .table-section h3 {
+            color: #2d5a27;
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+            border-left: 4px solid #2d5a27;
+            padding-left: 12px;
+            font-weight: 600;
+        }
+        
+        .verification-tables-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 15px;
+        }
+        
+        .verification-table-column {
+            width: 100%;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                margin: 0;
+                border-radius: 0;
+                min-height: 100vh;
+                box-shadow: none;
+            }
+            
+            .title {
+                font-size: 2rem;
+            }
+            
+            .clock {
+                position: static;
+                margin-top: 20px;
+                text-align: center;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .calculation-result {
+                grid-template-columns: 1fr;
+            }
+            
+            .page {
+                padding: 25px 20px;
+            }
+            
+            .status-options {
+                flex-direction: row;
+                gap: 8px;
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+            
+            .status-option {
+                flex: 1;
+                min-width: 80px;
+                justify-content: center;
+                padding: 10px 8px;
+            }
+            
+            .action-buttons {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+            
+            .action-btn {
+                padding: 18px 15px;
+                font-size: 1rem;
+                min-height: 85px;
+                max-height: 85px;
+                gap: 6px;
+            }
+            
+            .btn-icon {
+                font-size: 1.6rem;
+            }
+            
+            .modal-content {
+                width: 95%;
+                padding: 25px;
+                margin: 20px;
+            }
+            
+            .modal input {
+                width: 90%;
+            }
+            
+            .report-info {
+                grid-template-columns: 1fr;
+            }
+            
+            .button-container.mobile-stack {
+                flex-direction: column;
+                gap: 12px;
+            }
+            
+            .btn-smaller {
+                padding: 10px 25px;
+                font-size: 0.95rem;
+                width: auto;
+                max-width: 200px;
+            }
+            
+            .verification-tables-container {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            
+            .verification-table th {
+                padding: 8px 6px;
+                font-size: 0.8rem;
+            }
+            
+            .verification-table td {
+                padding: 8px 6px;
+                font-size: 0.8rem;
+            }
+        }
+        
+        @media print {
+            body { 
+                margin: 0; 
+                padding: 8px; 
+                font-size: 7pt;
+            }
+            .main-content { 
+                grid-template-columns: repeat(3, 1fr);
+                gap: 6px;
+                margin-bottom: 8px;
+            }
+            .header {
+                margin-bottom: 8px;
+                padding-bottom: 5px;
+            }
+            .header h1 {
+                font-size: 14pt;
+            }
+            .header h2 {
+                font-size: 8pt;
+            }
+            .verification-table th {
+                padding: 3px 2px;
+                font-size: 7pt;
+            }
+            .verification-table td {
+                padding: 2px;
+                font-size: 6pt;
+            }
+            .table-section {
+                margin-top: 8px;
+            }
+            .container {
+                box-shadow: none;
+                border-radius: 0;
+            }
+            
+            .header {
+                background: #2d5a27 !important;
+                -webkit-print-color-adjust: exact;
+            }
+            
+            .verification-table {
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="clock">
+                <div class="time" id="current-time">--:--</div>
+                <div class="date" id="current-date">-- de ---- de ----</div>
+            </div>
+            <h1 class="title">Riogás</h1>
+            <p class="subtitle">Sistema de Check List - Loja Rio Grande da Serra</p>
+        </div>
+        
+        <!-- Página Principal -->
+        <div class="page active" id="main-page">
+            <form id="vehicle-form">
+                <h2 class="section-title">👤 Dados do Condutor</h2>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="nome">Nome <span class="required">*</span></label>
+                        <input type="text" id="nome" name="nome" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="validade-cnh">Validade da CNH <span class="required">*</span></label>
+                        <input type="text" id="validade-cnh" name="validade-cnh" placeholder="DD/MM/AAAA" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="veiculo">Veículo <span class="required">*</span></label>
+                        <input type="text" id="veiculo" name="veiculo" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="placa">Placa <span class="required">*</span></label>
+                        <input type="text" id="placa" name="placa" placeholder="ABC1234" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="km-ultima">KM da Última Troca de Óleo <span class="required">*</span></label>
+                        <input type="number" id="km-ultima" name="km-ultima" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="km-proxima">KM da Próxima Troca de Óleo <span class="required">*</span></label>
+                        <input type="number" id="km-proxima" name="km-proxima" required>
+                    </div>
+                </div>
+                
+                <div class="form-row single">
+                    <div class="form-group" style="max-width: 300px; margin: 0 auto;">
+                        <label for="mes">Mês <span class="required">*</span></label>
+                        <select id="mes" name="mes" required>
+                            <option value="">Selecione o mês</option>
+                            <option value="janeiro">Janeiro</option>
+                            <option value="fevereiro">Fevereiro</option>
+                            <option value="marco">Março</option>
+                            <option value="abril">Abril</option>
+                            <option value="maio">Maio</option>
+                            <option value="junho">Junho</option>
+                            <option value="julho">Julho</option>
+                            <option value="agosto">Agosto</option>
+                            <option value="setembro">Setembro</option>
+                            <option value="outubro">Outubro</option>
+                            <option value="novembro">Novembro</option>
+                            <option value="dezembro">Dezembro</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="km-calculation">
+                    <div class="calculation-title" style="text-align: center;">📊 Cálculo Automático de Quilometragem</div>
+                    <div class="calculation-result">
+                        <div class="result-item">
+                            <div class="result-label">Diferença Total (KM)</div>
+                            <div class="result-value" id="diferenca-total">0</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">KM Restantes para Troca</div>
+                            <div class="result-value" id="km-restantes">0</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="button-container mobile-stack">
+                    <button type="button" class="btn" id="start-inspection">
+                        Avançar
+                        <span>→</span>
+                    </button>
+                    <button type="button" class="btn btn-secondary btn-smaller" id="view-reports">
+                        📊 Histórico
+                    </button>
+                </div>
+            </form>
+        </div>
+        
+        <!-- Página de Inspeção -->
+        <div class="page" id="inspection-page">
+            <h2 class="section-title">🔧 Itens de Verificação</h2>
+            
+            <div class="verification-grid">
+                <!-- Combustível -->
+                <div class="verification-item">
+                    <div class="item-title">⛽ Combustível</div>
+                    <div class="status-options">
+                        <label class="status-option ok">
+                            <input type="radio" name="combustivel" value="ok">
+                            <span>OK</span>
+                        </label>
+                        <label class="status-option atencao">
+                            <input type="radio" name="combustivel" value="atencao">
+                            <span>Atenção</span>
+                        </label>
+                        <label class="status-option problema">
+                            <input type="radio" name="combustivel" value="problema">
+                            <span>Problema</span>
+                        </label>
+                    </div>
+                    <div class="item-observations">
+                        <textarea name="obs-combustivel" placeholder="Observações específicas para Combustível..."></textarea>
+                    </div>
+                </div>
+                
+                <!-- Água -->
+                <div class="verification-item">
+                    <div class="item-title">💧 Água</div>
+                    <div class="status-options">
+                        <label class="status-option ok">
+                            <input type="radio" name="agua" value="ok">
+                            <span>OK</span>
+                        </label>
+                        <label class="status-option atencao">
+                            <input type="radio" name="agua" value="atencao">
+                            <span>Atenção</span>
+                        </label>
+                        <label class="status-option problema">
+                            <input type="radio" name="agua" value="problema">
+                            <span>Problema</span>
+                        </label>
+                    </div>
+                    <div class="item-observations">
+                        <textarea name="obs-agua" placeholder="Observações específicas para Água..."></textarea>
+                    </div>
+                </div>
+                
+                <!-- Óleo -->
+                <div class="verification-item">
+                    <div class="item-title">🛢️ Óleo</div>
+                    <div class="status-options">
+                        <label class="status-option ok">
+                            <input type="radio" name="oleo" value="ok">
+                            <span>OK</span>
+                        </label>
+                        <label class="status-option atencao">
+                            <input type="radio" name="oleo" value="atencao">
+                            <span>Atenção</span>
+                        </label>
+                        <label class="status-option problema">
+                            <input type="radio" name="oleo" value="problema">
+                            <span>Problema</span>
+                        </label>
+                    </div>
+                    <div class="item-observations">
+                        <textarea name="obs-oleo" placeholder="Observações específicas para Óleo..."></textarea>
+                    </div>
+                </div>
+                
+                <!-- Lanternas -->
+                <div class="verification-item">
+                    <div class="item-title">🚨 Lanternas</div>
+                    <div class="status-options">
+                        <label class="status-option ok">
+                            <input type="radio" name="lanternas" value="ok">
+                            <span>OK</span>
+                        </label>
+                        <label class="status-option atencao">
+                            <input type="radio" name="lanternas" value="atencao">
+                            <span>Atenção</span>
+                        </label>
+                        <label class="status-option problema">
+                            <input type="radio" name="lanternas" value="problema">
+                            <span>Problema</span>
+                        </label>
+                    </div>
+                    <div class="item-observations">
+                        <textarea name="obs-lanternas" placeholder="Observações específicas para Lanternas..."></textarea>
+                    </div>
+                </div>
+                
+                <!-- Faróis e Alerta -->
+                <div class="verification-item">
+                    <div class="item-title">🔦 Faróis e Alerta</div>
+                    <div class="status-options">
+                        <label class="status-option ok">
+                            <input type="radio" name="farois" value="ok">
+                            <span>OK</span>
+                        </label>
+                        <label class="status-option atencao">
+                            <input type="radio" name="farois" value="atencao">
+                            <span>Atenção</span>
+                        </label>
+                        <label class="status-option problema">
+                            <input type="radio" name="farois" value="problema">
+                            <span>Problema</span>
+                        </label>
+                    </div>
+                    <div class="item-observations">
+                        <textarea name="obs-farois" placeholder="Observações específicas para Faróis e Alerta..."></textarea>
+                    </div>
+                </div>
+                
+                <!-- Pneus e Estepe -->
+                <div class="verification-item">
+                    <div class="item-title">🛞 Pneus e Estepe</div>
+                    <div class="status-options">
+                        <label class="status-option ok">
+                            <input type="radio" name="pneus" value="ok">
+                            <span>OK</span>
+                        </label>
+                        <label class="status-option atencao">
+                            <input type="radio" name="pneus" value="atencao">
+                            <span>Atenção</span>
+                        </label>
+                        <label class="status-option problema">
+                            <input type="radio" name="pneus" value="problema">
+                            <span>Problema</span>
+                        </label>
+                    </div>
+                    <div class="item-observations">
+                        <textarea name="obs-pneus" placeholder="Observações específicas para Pneus e Estepe..."></textarea>
+                    </div>
+                </div>
+                
+                <!-- Freios -->
+                <div class="verification-item">
+                    <div class="item-title">🛡️ Freios</div>
+                    <div class="status-options">
+                        <label class="status-option ok">
+                            <input type="radio" name="freios" value="ok">
+                            <span>OK</span>
+                        </label>
+                        <label class="status-option atencao">
+                            <input type="radio" name="freios" value="atencao">
+                            <span>Atenção</span>
+                        </label>
+                        <label class="status-option problema">
+                            <input type="radio" name="freios" value="problema">
+                            <span>Problema</span>
+                        </label>
+                    </div>
+                    <div class="item-observations">
+                        <textarea name="obs-freios" placeholder="Observações específicas para Freios..."></textarea>
+                    </div>
+                </div>
+                
+                <!-- Chave de Roda -->
+                <div class="verification-item">
+                    <div class="item-title">🔧 Chave de Roda</div>
+                    <div class="status-options">
+                        <label class="status-option ok">
+                            <input type="radio" name="chave" value="ok">
+                            <span>OK</span>
+                        </label>
+                        <label class="status-option atencao">
+                            <input type="radio" name="chave" value="atencao">
+                            <span>Atenção</span>
+                        </label>
+                        <label class="status-option problema">
+                            <input type="radio" name="chave" value="problema">
+                            <span>Problema</span>
+                        </label>
+                    </div>
+                    <div class="item-observations">
+                        <textarea name="obs-chave" placeholder="Observações específicas para Chave de Roda..."></textarea>
+                    </div>
+                </div>
+                
+                <!-- Triângulo -->
+                <div class="verification-item">
+                    <div class="item-title">⚠️ Triângulo</div>
+                    <div class="status-options">
+                        <label class="status-option ok">
+                            <input type="radio" name="triangulo" value="ok">
+                            <span>OK</span>
+                        </label>
+                        <label class="status-option atencao">
+                            <input type="radio" name="triangulo" value="atencao">
+                            <span>Atenção</span>
+                        </label>
+                        <label class="status-option problema">
+                            <input type="radio" name="triangulo" value="problema">
+                            <span>Problema</span>
+                        </label>
+                    </div>
+                    <div class="item-observations">
+                        <textarea name="obs-triangulo" placeholder="Observações específicas para Triângulo..."></textarea>
+                    </div>
+                </div>
+                
+                <!-- Documentação -->
+                <div class="verification-item">
+                    <div class="item-title">📄 Documentação</div>
+                    <div class="status-options">
+                        <label class="status-option ok">
+                            <input type="radio" name="documentacao" value="ok">
+                            <span>OK</span>
+                        </label>
+                        <label class="status-option atencao">
+                            <input type="radio" name="documentacao" value="atencao">
+                            <span>Atenção</span>
+                        </label>
+                        <label class="status-option problema">
+                            <input type="radio" name="documentacao" value="problema">
+                            <span>Problema</span>
+                        </label>
+                    </div>
+                    <div class="item-observations">
+                        <textarea name="obs-documentacao" placeholder="Observações específicas para Documentação..."></textarea>
+                    </div>
+                </div>
+                
+                <!-- Funilaria -->
+                <div class="verification-item">
+                    <div class="item-title">🔧 Funilaria</div>
+                    <div class="status-options">
+                        <label class="status-option ok">
+                            <input type="radio" name="funilaria" value="ok">
+                            <span>OK</span>
+                        </label>
+                        <label class="status-option atencao">
+                            <input type="radio" name="funilaria" value="atencao">
+                            <span>Atenção</span>
+                        </label>
+                        <label class="status-option problema">
+                            <input type="radio" name="funilaria" value="problema">
+                            <span>Problema</span>
+                        </label>
+                    </div>
+                    <div class="item-observations">
+                        <textarea name="obs-funilaria" placeholder="Observações específicas para Funilaria..."></textarea>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Observações Gerais -->
+            <div class="verification-item" style="margin-top: 30px; border-left: 5px solid #2d5a27;">
+                <div class="item-title">📝 Observações Gerais</div>
+                <div class="item-observations">
+                    <textarea id="observacoes-gerais" name="observacoes-gerais" placeholder="Digite aqui observações gerais sobre a inspeção do veículo..." style="min-height: 120px; font-size: 1rem;"></textarea>
+                </div>
+            </div>
+            
+            <div class="action-buttons">
+                <button type="button" class="action-btn" id="save-inspection">
+                    <div class="btn-icon">💾</div>
+                    <div>Salvar Inspeção</div>
+                </button>
+                <button type="button" class="action-btn whatsapp-btn" id="send-whatsapp">
+                    <div class="btn-icon">📱</div>
+                    <div>Enviar WhatsApp</div>
+                </button>
+                <button type="button" class="action-btn copy-btn" id="copy-report">
+                    <div class="btn-icon">📋</div>
+                    <div>Copiar Relatório</div>
+                </button>
+                <button type="button" class="action-btn" id="back-to-main">
+                    <div class="btn-icon">⬅️</div>
+                    <div>Voltar</div>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Página de Relatórios -->
+        <div class="page" id="reports-page">
+            <h2 class="section-title">📊 Relatórios Salvos</h2>
+            <div id="reports-container">
+                <div class="empty-reports">
+                    <p>Nenhum relatório salvo ainda.</p>
+                </div>
+            </div>
+            
+            <div class="button-container mobile-stack">
+                <button type="button" class="btn btn-smaller" id="back-to-main-from-reports">
+                    ⬅️ Voltar ao Início
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal de Configuração WhatsApp -->
+    <div class="modal" id="whatsapp-modal">
+        <div class="modal-content">
+            <h2>📱 Configurar WhatsApp</h2>
+            <p>Digite o número do WhatsApp (com DDD):</p>
+            <input type="tel" id="whatsapp-number" placeholder="11999999999" maxlength="11">
+            <div id="mensagemErro"></div>
+            <div class="button-container mobile-stack">
+                <button type="button" class="btn btn-smaller" id="send-whatsapp-confirm">Enviar</button>
+                <button type="button" class="btn btn-secondary btn-smaller" id="cancel-whatsapp">Cancelar</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal de Visualização de Relatório -->
+    <div class="modal" id="view-report-modal">
+        <div class="modal-content">
+            <h2>📋 Detalhes do Relatório</h2>
+            <div id="report-details" class="report-details"></div>
+            <button type="button" class="close-modal" id="close-report-modal">Fechar</button>
+        </div>
+    </div>
+    
+    <!-- Modal de Confirmação -->
+    <div class="confirm-modal" id="confirm-modal">
+        <div class="confirm-content">
+            <h3>⚠️ Confirmar Exclusão</h3>
+            <p>Tem certeza que deseja excluir este relatório? Esta ação não pode ser desfeita.</p>
+            <div class="confirm-buttons">
+                <button class="confirm-btn yes" id="confirm-delete-report">Sim, Excluir</button>
+                <button class="confirm-btn no" id="cancel-delete-report">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentInspectionData = null;
+        let currentReportToDelete = null;
+        
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            updateClock();
+            bindEvents();
+            loadReports();
+            
+            // Update clock every second
+            setInterval(updateClock, 1000);
+        });
+        
+        function updateClock() {
+            const now = new Date();
+            const timeOptions = { hour: '2-digit', minute: '2-digit' };
+            const dateOptions = { 
+                day: 'numeric', 
+                month: 'long', 
+                year: 'numeric' 
+            };
+            
+            document.getElementById('current-time').textContent = 
+                now.toLocaleTimeString('pt-BR', timeOptions);
+            document.getElementById('current-date').textContent = 
+                now.toLocaleDateString('pt-BR', dateOptions);
+        }
+        
+        function bindEvents() {
+            // KM calculation
+            document.getElementById('km-ultima').addEventListener('input', calculateKM);
+            document.getElementById('km-proxima').addEventListener('input', calculateKM);
+            
+            // Navigation buttons
+            document.getElementById('start-inspection').addEventListener('click', startInspection);
+            document.getElementById('view-reports').addEventListener('click', () => showPage('reports-page'));
+            document.getElementById('back-to-main').addEventListener('click', () => showPage('main-page'));
+            document.getElementById('back-to-main-from-reports').addEventListener('click', () => showPage('main-page'));
+            
+            // Inspection actions
+            document.getElementById('save-inspection').addEventListener('click', saveInspection);
+            document.getElementById('send-whatsapp').addEventListener('click', showWhatsAppModal);
+            document.getElementById('copy-report').addEventListener('click', copyCurrentReport);
+            
+            // WhatsApp modal
+            document.getElementById('send-whatsapp-confirm').addEventListener('click', sendWhatsApp);
+            document.getElementById('cancel-whatsapp').addEventListener('click', hideWhatsAppModal);
+            
+            // Report modal
+            document.getElementById('close-report-modal').addEventListener('click', hideReportModal);
+            
+            // Confirmation modal
+            document.getElementById('confirm-delete-report').addEventListener('click', confirmDeleteReport);
+            document.getElementById('cancel-delete-report').addEventListener('click', hideConfirmModal);
+            
+            // Close modals when clicking outside
+            document.addEventListener('click', (e) => {
+                if (e.target.classList.contains('modal')) {
+                    hideWhatsAppModal();
+                    hideReportModal();
+                }
+                if (e.target.classList.contains('confirm-modal')) {
+                    hideConfirmModal();
+                }
+            });
+        }
+        
+        function calculateKM() {
+            const kmUltima = parseFloat(document.getElementById('km-ultima').value) || 0;
+            const kmProxima = parseFloat(document.getElementById('km-proxima').value) || 0;
+            
+            if (kmUltima > 0 && kmProxima > 0) {
+                const diferenca = kmProxima - kmUltima;
+                const restantes = Math.max(0, diferenca);
+                
+                document.getElementById('diferenca-total').textContent = diferenca.toLocaleString('pt-BR');
+                document.getElementById('km-restantes').textContent = restantes.toLocaleString('pt-BR');
+                
+                // Change color based on remaining KM
+                const restantesElement = document.getElementById('km-restantes');
+                if (restantes <= 1000) {
+                    restantesElement.style.color = '#e74c3c';
+                } else if (restantes <= 3000) {
+                    restantesElement.style.color = '#f39c12';
+                } else {
+                    restantesElement.style.color = '#27ae60';
+                }
+            } else {
+                document.getElementById('diferenca-total').textContent = '0';
+                document.getElementById('km-restantes').textContent = '0';
+            }
+        }
+        
+        function startInspection() {
+            const form = document.getElementById('vehicle-form');
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+            
+            showPage('inspection-page');
+        }
+        
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById(pageId).classList.add('active');
+            
+            if (pageId === 'reports-page') {
+                loadReports();
+            }
+        }
+        
+        function saveInspection() {
+            const vehicleData = getVehicleData();
+            const inspectionData = getInspectionData();
+            
+            if (!validateInspection(inspectionData)) {
+                showNotification('⚠️ Por favor, preencha todos os itens de inspeção!', 'error');
+                return;
+            }
+            
+            currentInspectionData = {
+                id: Date.now(),
+                timestamp: new Date().toISOString(),
+                basicData: vehicleData,
+                verificationData: inspectionData.items,
+                generalObservations: inspectionData.generalObservations
+            };
+            
+            saveToHistory();
+            loadReports();
+            
+            showNotification('✅ Inspeção salva com sucesso!');
+            showPage('main-page');
+            clearForms();
+        }
+        
+        function getVehicleData() {
+            return {
+                nome: document.getElementById('nome').value,
+                validadeCnh: document.getElementById('validade-cnh').value,
+                veiculo: document.getElementById('veiculo').value,
+                placa: document.getElementById('placa').value,
+                kmUltima: document.getElementById('km-ultima').value,
+                kmProxima: document.getElementById('km-proxima').value,
+                mes: document.getElementById('mes').value
+            };
+        }
+        
+        function getInspectionData() {
+            const items = ['combustivel', 'agua', 'oleo', 'lanternas', 'farois', 'pneus', 'freios', 'chave', 'triangulo', 'documentacao', 'funilaria'];
+            const data = { items: {}, generalObservations: '' };
+            
+            items.forEach(item => {
+                const radio = document.querySelector(`input[name="${item}"]:checked`);
+                const obs = document.querySelector(`textarea[name="obs-${item}"]`);
+                
+                data.items[item] = {
+                    status: radio ? radio.value : null,
+                    observations: obs ? obs.value : ''
+                };
+            });
+            
+            // Add general observations
+            const generalObs = document.getElementById('observacoes-gerais');
+            if (generalObs) {
+                data.generalObservations = generalObs.value;
+            }
+            
+            return data;
+        }
+        
+        function validateInspection(data) {
+            return Object.values(data.items).every(item => item.status !== null);
+        }
+        
+        function showWhatsAppModal() {
+            const vehicleData = getVehicleData();
+            const inspectionData = getInspectionData();
+            
+            if (!validateInspection(inspectionData)) {
+                showNotification('⚠️ Por favor, preencha todos os itens de inspeção!', 'error');
+                return;
+            }
+            
+            // Create current inspection data for WhatsApp
+            currentInspectionData = {
+                id: Date.now(),
+                timestamp: new Date().toISOString(),
+                basicData: vehicleData,
+                verificationData: inspectionData.items,
+                generalObservations: inspectionData.generalObservations
+            };
+            
+            document.getElementById('whatsapp-modal').style.display = 'flex';
+            document.getElementById('whatsapp-number').focus();
+        }
+        
+        function hideWhatsAppModal() {
+            document.getElementById('whatsapp-modal').style.display = 'none';
+            document.getElementById('whatsapp-number').value = '';
+            document.getElementById('mensagemErro').style.display = 'none';
+        }
+        
+        function sendWhatsApp() {
+            if (!currentInspectionData) {
+                showNotification('❌ Nenhuma inspeção finalizada para enviar.', 'error');
+                return;
+            }
+            
+            const number = document.getElementById('whatsapp-number').value.replace(/\D/g, '');
+            
+            if (number.length !== 11) {
+                document.getElementById('mensagemErro').textContent = 'Por favor, digite um número válido com DDD (11 dígitos)';
+                document.getElementById('mensagemErro').style.display = 'block';
+                return;
+            }
+            
+            const verificationItems = Object.keys(currentInspectionData.verificationData);
+            let okCount = 0;
+            let atencaoCount = 0;
+            let problemaCount = 0;
+            
+            verificationItems.forEach(item => {
+                const status = currentInspectionData.verificationData[item].status;
+                if (status === 'ok') okCount++;
+                else if (status === 'atencao') atencaoCount++;
+                else if (status === 'problema') problemaCount++;
+            });
+            
+            let overallStatus = '✅ Tudo OK';
+            if (problemaCount > 0) overallStatus = '❌ Requer Atenção Imediata';
+            else if (atencaoCount > 0) overallStatus = '⚠️ Atenção Necessária';
+            
+            const message = `🚛 *Riogás - Check List Concluído*\n\n` +
+                          `👤 *Nome:* ${currentInspectionData.basicData.nome}\n` +
+                          `📄 *Validade CNH:* ${currentInspectionData.basicData.validadeCnh}\n` +
+                          `🚗 *Veículo:* ${currentInspectionData.basicData.veiculo}\n` +
+                          `🔖 *Placa:* ${currentInspectionData.basicData.placa}\n` +
+                          `📅 *Mês:* ${currentInspectionData.basicData.mes}\n\n` +
+                          `📊 *Resumo da Inspeção:*\n` +
+                          `✅ Itens OK: ${okCount}\n` +
+                          `⚠️ Atenção: ${atencaoCount}\n` +
+                          `❌ Problemas: ${problemaCount}\n\n` +
+                          `🎯 *Status Geral:* ${overallStatus}\n\n` +
+                          `_Relatório gerado em ${new Date().toLocaleString('pt-BR')}_`;
+            
+            const encodedMessage = encodeURIComponent(message);
+            window.open(`https://wa.me/55${number}?text=${encodedMessage}`, '_blank');
+            
+            hideWhatsAppModal();
+            saveToHistory();
+            showNotification("✅ Checklist salvo com sucesso!\n\n📱 Relatório enviado!");
+        }
+        
+        function copyCurrentReport() {
+            const vehicleData = getVehicleData();
+            const inspectionData = getInspectionData();
+            
+            if (!validateInspection(inspectionData)) {
+                showNotification('⚠️ Por favor, preencha todos os itens de inspeção!', 'error');
+                return;
+            }
+            
+            // Create current inspection data for copying
+            currentInspectionData = {
+                id: Date.now(),
+                timestamp: new Date().toISOString(),
+                basicData: vehicleData,
+                verificationData: inspectionData.items,
+                generalObservations: inspectionData.generalObservations
+            };
+            
+            // Calculate statistics
+            const verificationItems = Object.keys(currentInspectionData.verificationData);
+            let okCount = 0;
+            let atencaoCount = 0;
+            let problemaCount = 0;
+            
+            verificationItems.forEach(item => {
+                const status = currentInspectionData.verificationData[item].status;
+                if (status === 'ok') okCount++;
+                else if (status === 'atencao') atencaoCount++;
+                else if (status === 'problema') problemaCount++;
+            });
+            
+            let overallStatus = '✅ Tudo OK';
+            if (problemaCount > 0) overallStatus = '❌ Requer Atenção Imediata';
+            else if (atencaoCount > 0) overallStatus = '⚠️ Atenção Necessária';
+            
+            // Format dates
+            const dataRelatorio = new Date(currentInspectionData.timestamp);
+            const dataRelatorioFormatted = dataRelatorio.toLocaleDateString('pt-BR');
+            
+            // Calculate KM difference
+            const kmUltima = parseInt(currentInspectionData.basicData.kmUltima);
+            const kmProxima = parseInt(currentInspectionData.basicData.kmProxima);
+            const diferenca = kmProxima - kmUltima;
+            
+            // Generate verification table
+            const itemNames = {
+                'combustivel': 'Combustível',
+                'agua': 'Água',
+                'oleo': 'Óleo',
+                'lanternas': 'Lanternas',
+                'farois': 'Faróis e Alerta',
+                'pneus': 'Pneus e Estepe',
+                'chave': 'Chave de Roda',
+                'triangulo': 'Triângulo',
+                'freios': 'Freios',
+                'documentacao': 'Documentação',
+                'funilaria': 'Funilaria'
+            };
+            
+            const statusNames = {
+                'ok': '✅ OK',
+                'atencao': '⚠️ Atenção',
+                'problema': '❌ Problema'
+            };
+            
+            let verificationTable = '';
+            verificationItems.forEach(item => {
+                const data = currentInspectionData.verificationData[item];
+                const itemName = itemNames[item] || item;
+                const status = statusNames[data.status] || data.status;
+                const obs = data.observations ? `\nObs: ${data.observations}` : '';
+                
+                verificationTable += `${itemName}: ${status}${obs}\n`;
+            });
+            
+            // Generate complete report
+            const report = `🚛 RIOGÁS - RELATÓRIO DE INSPEÇÃO VEICULAR
+📅 Data: ${dataRelatorioFormatted}
+
+👤 DADOS DO CONDUTOR
+Nome: ${currentInspectionData.basicData.nome}
+Validade CNH: ${currentInspectionData.basicData.validadeCnh}
+
+🚗 DADOS DO VEÍCULO
+Veículo: ${currentInspectionData.basicData.veiculo}
+Placa: ${currentInspectionData.basicData.placa}
+Mês: ${currentInspectionData.basicData.mes}
+
+🔧 MANUTENÇÃO
+KM Última Troca: ${currentInspectionData.basicData.kmUltima}
+KM Próxima Troca: ${currentInspectionData.basicData.kmProxima}
+Diferença: ${diferenca.toLocaleString('pt-BR')} km
+
+📊 RESUMO DA INSPEÇÃO
+✅ Itens OK: ${okCount}
+⚠️ Atenção: ${atencaoCount}
+❌ Problemas: ${problemaCount}
+
+🎯 STATUS GERAL: ${overallStatus}
+
+🔍 ITENS VERIFICADOS
+${verificationTable}
+${currentInspectionData.generalObservations ? `\n📝 OBSERVAÇÕES GERAIS\n${currentInspectionData.generalObservations}\n` : ''}
+_Relatório gerado automaticamente pelo Sistema Riogás_`;
+            
+            // Copy to clipboard
+            navigator.clipboard.writeText(report).then(() => {
+                showNotification('📋 Relatório copiado para área de transferência!');
+            }).catch(() => {
+                // Fallback for browsers that don't support clipboard API
+                const textArea = document.createElement('textarea');
+                textArea.value = report;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                showNotification('📋 Relatório copiado para área de transferência!');
+            });
+            
+            saveToHistory();
+        }
+        
+        function saveToHistory() {
+            if (!currentInspectionData) return;
+            
+            let history = JSON.parse(localStorage.getItem('riogasHistory')) || [];
+            history.unshift(currentInspectionData);
+            
+            // Keep only the last 50 reports
+            if (history.length > 50) {
+                history = history.slice(0, 50);
+            }
+            
+            localStorage.setItem('riogasHistory', JSON.stringify(history));
+        }
+        
+        function loadReports() {
+            const container = document.getElementById('reports-container');
+            const reports = JSON.parse(localStorage.getItem('riogasHistory')) || [];
+            
+            if (reports.length === 0) {
+                container.innerHTML = '<div class="empty-reports"><p>Nenhum relatório salvo ainda.</p></div>';
+                return;
+            }
+            
+            container.innerHTML = reports
+                .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
+                .map((report, index) => createReportHTML(report, index))
+                .join('');
+        }
+        
+        function createReportHTML(report, index) {
+            const verificationItems = Object.keys(report.verificationData);
+            let okCount = 0;
+            let atencaoCount = 0;
+            let problemaCount = 0;
+            
+            verificationItems.forEach(item => {
+                const status = report.verificationData[item].status;
+                if (status === 'ok') okCount++;
+                else if (status === 'atencao') atencaoCount++;
+                else if (status === 'problema') problemaCount++;
+            });
+            
+            let overallStatus = '✅ OK';
+            if (problemaCount > 0) overallStatus = '❌ Problemas';
+            else if (atencaoCount > 0) overallStatus = '⚠️ Atenção';
+            
+            const date = new Date(report.timestamp);
+            const dateStr = date.toLocaleDateString('pt-BR');
+            const timeStr = date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+            
+            return `
+                <div class="report-item">
+                    <div class="report-header">
+                        <div class="report-title">${report.basicData.veiculo} - ${report.basicData.placa}</div>
+                        <div class="report-date">${dateStr} às ${timeStr}</div>
+                    </div>
+                    <div class="report-info">
+                        <div><strong>Nome:</strong> <span>${report.basicData.nome}</span></div>
+                        <div><strong>Mês:</strong> <span>${report.basicData.mes}</span></div>
+                        <div><strong>Status:</strong> <span>${overallStatus}</span></div>
+                        <div><strong>CNH:</strong> <span>${report.basicData.validadeCnh}</span></div>
+                    </div>
+                    <div class="report-status">
+                        <div class="status-count">
+                            <span style="color: #27ae60;">✅ ${okCount}</span>
+                        </div>
+                        <div class="status-count">
+                            <span style="color: #f39c12;">⚠️ ${atencaoCount}</span>
+                        </div>
+                        <div class="status-count">
+                            <span style="color: #e74c3c;">❌ ${problemaCount}</span>
+                        </div>
+                    </div>
+                    <div class="report-actions">
+                        <button class="report-btn modern-btn btn-word" onclick="openInWord(${index})">
+                            📝 Abrir no Word
+                        </button>
+                        <button class="report-btn modern-btn btn-delete" onclick="confirmarExclusao(${index})">
+                            🗑️ Excluir
+                        </button>
+                        <button class="report-btn modern-btn btn-back" onclick="viewSavedReport(${index})">
+                            📄 Ver Relatório
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function getStatusCounts(verificationData) {
+            const counts = { ok: 0, atencao: 0, problema: 0 };
+            Object.values(verificationData).forEach(item => {
+                if (item.status) counts[item.status]++;
+            });
+            return counts;
+        }
+        
+        function viewSavedReport(index) {
+            const reports = JSON.parse(localStorage.getItem('riogasHistory')) || [];
+            const report = reports[index];
+            if (!report) return;
+            
+            const details = generateReportDetails(report);
+            document.getElementById('report-details').innerHTML = details;
+            document.getElementById('view-report-modal').style.display = 'flex';
+        }
+        
+        function printSavedReport(index) {
+            const reports = JSON.parse(localStorage.getItem('riogasHistory')) || [];
+            const report = reports[index];
+            if (!report) return;
+            
+            const printHTML = generatePrintHTML(report);
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(printHTML);
+            printWindow.document.close();
+            
+            showNotification('🖨️ Relatório aberto para impressão!');
+        }
+        
+        function deleteSavedReport(index) {
+            currentReportToDelete = index;
+            document.getElementById('confirm-modal').style.display = 'flex';
+        }
+        
+        function confirmarExclusao(index) {
+            const reports = JSON.parse(localStorage.getItem('riogasHistory')) || [];
+            const report = reports[index];
+            
+            if (!report) {
+                showNotification('❌ Relatório não encontrado.', 'error');
+                return;
+            }
+            
+            // Store the index for final confirmation
+            currentReportToDelete = index;
+            
+            // Update confirmation message with report details
+            const dataRelatorio = new Date(report.timestamp).toLocaleDateString('pt-BR');
+            const horaRelatorio = new Date(report.timestamp).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+            
+            const confirmContent = document.querySelector('#confirm-modal .confirm-content');
+            confirmContent.innerHTML = `
+                <h3>⚠️ Confirmar Exclusão</h3>
+                <div style="text-align: left; background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 15px 0; border-left: 4px solid #2d5a27;">
+                    <strong>📋 Detalhes do Relatório:</strong><br><br>
+                    <strong>🚗 Veículo:</strong> ${report.basicData.veiculo}<br>
+                    <strong>🔖 Placa:</strong> ${report.basicData.placa}<br>
+                    <strong>👤 Condutor:</strong> ${report.basicData.nome}<br>
+                    <strong>📅 Data:</strong> ${dataRelatorio} às ${horaRelatorio}
+                </div>
+                <p style="color: #d83b01; font-weight: 600; text-align: center;">
+                    ❌ ESTA AÇÃO NÃO PODE SER DESFEITA!
+                </p>
+                <div class="confirm-buttons">
+                    <button class="confirm-btn yes" id="confirm-delete-report">Sim, Excluir</button>
+                    <button class="confirm-btn no" id="cancel-delete-report">Cancelar</button>
+                </div>
+            `;
+            
+            // Re-bind the event listeners for the new buttons
+            document.getElementById('confirm-delete-report').addEventListener('click', confirmDeleteReport);
+            document.getElementById('cancel-delete-report').addEventListener('click', hideConfirmModal);
+            
+            document.getElementById('confirm-modal').style.display = 'flex';
+        }
+        
+        function openInWord(index) {
+            const reports = JSON.parse(localStorage.getItem('riogasHistory')) || [];
+            const report = reports[index];
+            if (!report) {
+                showNotification('❌ Relatório não encontrado.', 'error');
+                return;
+            }
+            
+            try {
+                const wordContent = generateWordContent(report);
+                const blob = new Blob([wordContent], { 
+                    type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' 
+                });
+                
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `Relatorio_${report.basicData.placa}_${new Date(report.timestamp).toLocaleDateString('pt-BR').replace(/\//g, '-')}.doc`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                showNotification('📝 Arquivo Word gerado com sucesso!');
+            } catch (error) {
+                console.error('Erro ao gerar arquivo Word:', error);
+                showNotification('❌ Erro ao gerar arquivo Word. Tente novamente.', 'error');
+            }
+        }
+        
+        function generateWordContent(report) {
+            const date = new Date(report.timestamp);
+            const itemNames = {
+                'combustivel': '⛽ Combustível',
+                'agua': '💧 Água',
+                'oleo': '🛢️ Óleo',
+                'lanternas': '🚨 Lanternas',
+                'farois': '🔦 Faróis e Alerta',
+                'pneus': '🛞 Pneus e Estepe',
+                'freios': '🛡️ Freios',
+                'chave': '🔧 Chave de Roda',
+                'triangulo': '⚠️ Triângulo',
+                'documentacao': '📄 Documentação',
+                'funilaria': '🔧 Funilaria'
+            };
+            
+            const statusNames = {
+                'ok': 'OK',
+                'atencao': 'Atenção',
+                'problema': 'Problema'
+            };
+            
+            // Calculate statistics
+            const verificationItems = Object.keys(report.verificationData);
+            let okCount = 0;
+            let atencaoCount = 0;
+            let problemaCount = 0;
+            
+            verificationItems.forEach(item => {
+                const status = report.verificationData[item].status;
+                if (status === 'ok') okCount++;
+                else if (status === 'atencao') atencaoCount++;
+                else if (status === 'problema') problemaCount++;
+            });
+            
+            let overallStatus = 'Tudo OK';
+            if (problemaCount > 0) overallStatus = 'Requer Atenção Imediata';
+            else if (atencaoCount > 0) overallStatus = 'Atenção Necessária';
+            
+            const kmUltima = parseInt(report.basicData.kmUltima);
+            const kmProxima = parseInt(report.basicData.kmProxima);
+            const diferenca = kmProxima - kmUltima;
+            
+            let verificationTable = '';
+            verificationItems.forEach(item => {
+                const data = report.verificationData[item];
+                const itemName = itemNames[item] || item;
+                const status = statusNames[data.status] || data.status;
+                const obs = data.observations || 'Nenhuma observação';
+                
+                verificationTable += `
+                    <tr>
+                        <td style="border: 1px solid #000; padding: 8px;">${itemName}</td>
+                        <td style="border: 1px solid #000; padding: 8px; text-align: center;">${status}</td>
+                        <td style="border: 1px solid #000; padding: 8px;">${obs}</td>
+                    </tr>
+                `;
+            });
+            
+            return `
+                <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+                <head>
+                    <meta charset="utf-8">
+                    <title>Relatório de Inspeção - ${report.basicData.veiculo}</title>
+                    <!--[if gte mso 9]>
+                    <xml>
+                        <w:WordDocument>
+                            <w:View>Print</w:View>
+                            <w:Zoom>90</w:Zoom>
+                            <w:DoNotPromptForConvert/>
+                            <w:DoNotShowInsertionsAndDeletions/>
+                        </w:WordDocument>
+                    </xml>
+                    <![endif]-->
+                    <style>
+                        @page { margin: 1in; }
+                        body { font-family: Arial, sans-serif; font-size: 11pt; line-height: 1.4; }
+                        .header { text-align: center; margin-bottom: 20px; border-bottom: 2px solid #2d5a27; padding-bottom: 10px; }
+                        .header h1 { color: #2d5a27; font-size: 18pt; margin: 0; }
+                        .header h2 { color: #666; font-size: 12pt; margin: 5px 0; }
+                        .section { margin-bottom: 15px; }
+                        .section-title { color: #2d5a27; font-size: 14pt; font-weight: bold; margin-bottom: 8px; border-left: 4px solid #2d5a27; padding-left: 8px; }
+                        .info-grid { display: table; width: 100%; margin-bottom: 10px; }
+                        .info-row { display: table-row; }
+                        .info-cell { display: table-cell; padding: 4px 8px; border: 1px solid #ddd; background: #f8f9fa; }
+                        .info-label { font-weight: bold; color: #2d5a27; width: 25%; }
+                        .summary-box { background: #f0f8ff; border: 2px solid #2d5a27; border-radius: 8px; padding: 15px; margin: 15px 0; text-align: center; }
+                        .summary-title { font-size: 14pt; font-weight: bold; color: #2d5a27; margin-bottom: 10px; }
+                        .stats { display: table; width: 100%; margin: 10px 0; }
+                        .stat-row { display: table-row; }
+                        .stat-cell { display: table-cell; padding: 8px; text-align: center; border: 1px solid #ddd; font-weight: bold; }
+                        .verification-table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+                        .verification-table th { background: #2d5a27; color: white; padding: 10px; text-align: left; border: 1px solid #000; font-weight: bold; }
+                        .verification-table td { border: 1px solid #000; padding: 8px; vertical-align: top; }
+                        .observations-box { background: #f8f9fa; border: 1px solid #ddd; border-radius: 5px; padding: 15px; margin: 15px 0; }
+                        .footer { margin-top: 30px; text-align: center; font-size: 9pt; color: #666; border-top: 1px solid #ddd; padding-top: 15px; }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <h1>RIOGÁS</h1>
+                        <h2>Relatório de Check List - Loja Rio Grande da Serra</h2>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">Dados do Condutor</div>
+                        <div class="info-grid">
+                            <div class="info-row">
+                                <div class="info-cell info-label">Nome:</div>
+                                <div class="info-cell">${report.basicData.nome}</div>
+                                <div class="info-cell info-label">CNH:</div>
+                                <div class="info-cell">${report.basicData.validadeCnh}</div>
+                            </div>
+                            <div class="info-row">
+                                <div class="info-cell info-label">Veículo:</div>
+                                <div class="info-cell">${report.basicData.veiculo}</div>
+                                <div class="info-cell info-label">Placa:</div>
+                                <div class="info-cell">${report.basicData.placa}</div>
+                            </div>
+                            <div class="info-row">
+                                <div class="info-cell info-label">Mês:</div>
+                                <div class="info-cell">${report.basicData.mes}</div>
+                                <div class="info-cell info-label">Data:</div>
+                                <div class="info-cell">${date.toLocaleDateString('pt-BR')} ${date.toLocaleTimeString('pt-BR')}</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">Dados de Manutenção</div>
+                        <div class="info-grid">
+                            <div class="info-row">
+                                <div class="info-cell info-label">KM Última Troca:</div>
+                                <div class="info-cell">${kmUltima.toLocaleString('pt-BR')}</div>
+                                <div class="info-cell info-label">KM Próxima Troca:</div>
+                                <div class="info-cell">${kmProxima.toLocaleString('pt-BR')}</div>
+                            </div>
+                            <div class="info-row">
+                                <div class="info-cell info-label">Diferença:</div>
+                                <div class="info-cell" colspan="3">${diferenca.toLocaleString('pt-BR')} km</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="summary-box">
+                        <div class="summary-title">Resumo da Inspeção</div>
+                        <div class="stats">
+                            <div class="stat-row">
+                                <div class="stat-cell" style="background: #d4edda; color: #155724;">OK: ${okCount}</div>
+                                <div class="stat-cell" style="background: #fff3cd; color: #856404;">Atenção: ${atencaoCount}</div>
+                                <div class="stat-cell" style="background: #f8d7da; color: #721c24;">Problemas: ${problemaCount}</div>
+                            </div>
+                        </div>
+                        <div style="margin-top: 10px; font-weight: bold; font-size: 12pt;">Status Geral: ${overallStatus}</div>
+                    </div>
+                    
+                    <div class="section">
+                        <div class="section-title">Itens Verificados</div>
+                        <table class="verification-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 30%;">Item</th>
+                                    <th style="width: 15%;">Status</th>
+                                    <th style="width: 55%;">Observações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${verificationTable}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    ${report.generalObservations && report.generalObservations.trim() ? `
+                    <div class="section">
+                        <div class="section-title">Observações Gerais</div>
+                        <div class="observations-box">
+                            ${report.generalObservations.replace(/\n/g, '<br>')}
+                        </div>
+                    </div>
+                    ` : ''}
+                    
+                    <div class="footer">
+                        <p>Relatório gerado em ${date.toLocaleDateString('pt-BR')} às ${date.toLocaleTimeString('pt-BR')}</p>
+                        <p>Sistema Riogás - Loja Rio Grande da Serra</p>
+                    </div>
+                </body>
+                </html>
+            `;
+        }
+        
+        function confirmDeleteReport() {
+            if (currentReportToDelete !== null) {
+                let reports = JSON.parse(localStorage.getItem('riogasHistory')) || [];
+                reports.splice(currentReportToDelete, 1);
+                localStorage.setItem('riogasHistory', JSON.stringify(reports));
+                loadReports();
+                showNotification('🗑️ Relatório excluído com sucesso!');
+            }
+            hideConfirmModal();
+        }
+        
+        function generateReportDetails(report) {
+            const date = new Date(report.timestamp);
+            const itemNames = {
+                'combustivel': '⛽ Combustível',
+                'agua': '💧 Água',
+                'oleo': '🛢️ Óleo',
+                'lanternas': '🚨 Lanternas',
+                'farois': '🔦 Faróis e Alerta',
+                'pneus': '🛞 Pneus e Estepe',
+                'freios': '🛡️ Freios',
+                'chave': '🔧 Chave de Roda',
+                'triangulo': '⚠️ Triângulo',
+                'documentacao': '📄 Documentação',
+                'funilaria': '🔧 Funilaria'
+            };
+            
+            const statusText = {
+                'ok': '✅ OK',
+                'atencao': '⚠️ Atenção',
+                'problema': '❌ Problema'
+            };
+            
+            // Calculate statistics
+            const verificationItems = Object.keys(report.verificationData);
+            let okCount = 0;
+            let atencaoCount = 0;
+            let problemaCount = 0;
+            
+            verificationItems.forEach(item => {
+                const status = report.verificationData[item].status;
+                if (status === 'ok') okCount++;
+                else if (status === 'atencao') atencaoCount++;
+                else if (status === 'problema') problemaCount++;
+            });
+            
+            let overallStatus = '✅ Tudo OK';
+            if (problemaCount > 0) overallStatus = '❌ Requer Atenção Imediata';
+            else if (atencaoCount > 0) overallStatus = '⚠️ Atenção Necessária';
+            
+            // Calculate KM difference
+            const kmUltima = parseInt(report.basicData.kmUltima);
+            const kmProxima = parseInt(report.basicData.kmProxima);
+            const diferenca = kmProxima - kmUltima;
+            
+            let detailsHTML = `
+                <div class="info-section">
+                    <h3>👤 Dados do Condutor</h3>
+                    <ul class="info-list">
+                        <li><span class="info-label">Nome:</span> <span class="info-value">${report.basicData.nome}</span></li>
+                        <li><span class="info-label">CNH:</span> <span class="info-value">${report.basicData.validadeCnh}</span></li>
+                        <li><span class="info-label">Veículo:</span> <span class="info-value">${report.basicData.veiculo}</span></li>
+                        <li><span class="info-label">Placa:</span> <span class="info-value">${report.basicData.placa}</span></li>
+                        <li><span class="info-label">Mês:</span> <span class="info-value">${report.basicData.mes}</span></li>
+                        <li><span class="info-label">Data:</span> <span class="info-value">${date.toLocaleDateString('pt-BR')} ${date.toLocaleTimeString('pt-BR')}</span></li>
+                    </ul>
+                </div>
+                
+                <div class="summary-box">
+                    <div class="summary-title">📊 Resumo da Inspeção</div>
+                    <div class="summary-stats">
+                        <div class="stat-item">
+                            <span class="stat-number" style="color: #27ae60;">${okCount}</span>
+                            <span class="stat-label">✅ OK</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number" style="color: #f39c12;">${atencaoCount}</span>
+                            <span class="stat-label">⚠️ Atenção</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number" style="color: #e74c3c;">${problemaCount}</span>
+                            <span class="stat-label">❌ Problemas</span>
+                        </div>
+                    </div>
+                    <div class="overall-status">🎯 Status Geral: ${overallStatus}</div>
+                </div>
+                
+                <div class="table-section">
+                    <h3>🔧 Itens Verificados</h3>
+                    <table class="verification-table">
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th style="width: 100px;">Status</th>
+                                <th>Observações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+            
+            verificationItems.forEach(item => {
+                const data = report.verificationData[item];
+                const itemName = itemNames[item] || item;
+                const status = statusText[data.status] || data.status;
+                const obs = data.observations || '-';
+                
+                detailsHTML += `
+                    <tr>
+                        <td>${itemName}</td>
+                        <td>${status}</td>
+                        <td>${obs}</td>
+                    </tr>
+                `;
+            });
+            
+            detailsHTML += `
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            
+            if (report.generalObservations && report.generalObservations.trim()) {
+                detailsHTML += `
+                    <div class="info-section">
+                        <h3>📝 Observações Gerais</h3>
+                        <div style="background: white; padding: 10px; border-radius: 5px; border-left: 3px solid #2d5a27;">
+                            ${report.generalObservations}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            return detailsHTML;
+        }
+        
+        function generatePrintHTML(report) {
+            const date = new Date(report.timestamp);
+            const statusNames = {
+                'ok': '✅ OK',
+                'atencao': '⚠️ Atenção',
+                'problema': '❌ Problema'
+            };
+            
+            // Calculate statistics
+            const verificationItems = Object.keys(report.verificationData);
+            let okCount = 0;
+            let atencaoCount = 0;
+            let problemaCount = 0;
+            
+            verificationItems.forEach(item => {
+                const status = report.verificationData[item].status;
+                if (status === 'ok') okCount++;
+                else if (status === 'atencao') atencaoCount++;
+                else if (status === 'problema') problemaCount++;
+            });
+            
+            let overallStatus = '✅ Tudo OK';
+            if (problemaCount > 0) overallStatus = '❌ Requer Atenção Imediata';
+            else if (atencaoCount > 0) overallStatus = '⚠️ Atenção Necessária';
+            
+            const kmUltima = parseInt(report.basicData.kmUltima);
+            const kmProxima = parseInt(report.basicData.kmProxima);
+            const diferenca = kmProxima - kmUltima;
+            const dataRelatorioFormatted = date.toLocaleDateString('pt-BR');
+            
+            // Split items into two columns
+            const column1Items = ['combustivel', 'agua', 'oleo', 'lanternas', 'farois', 'pneus'];
+            const column2Items = ['freios', 'chave', 'triangulo', 'documentacao', 'funilaria'];
+            
+            const column1Rows = column1Items.map(item => {
+                const data = report.verificationData[item];
+                const itemName = {
+                    'combustivel': '⛽ Combustível',
+                    'agua': '💧 Água',
+                    'oleo': '🛢️ Óleo',
+                    'lanternas': '🚨 Lanternas',
+                    'farois': '🔦 Faróis e Alerta',
+                    'pneus': '🛞 Pneus e Estepe'
+                }[item];
+                
+                return `
+                    <tr>
+                        <td>${itemName}</td>
+                        <td>${statusNames[data.status]}</td>
+                        <td>${data.observations || '-'}</td>
+                    </tr>
+                `;
+            }).join('');
+            
+            const column2Rows = column2Items.map(item => {
+                const data = report.verificationData[item];
+                const itemName = {
+                    'freios': '🛡️ Freios',
+                    'chave': '🔧 Chave de Roda',
+                    'triangulo': '⚠️ Triângulo',
+                    'documentacao': '📄 Documentação',
+                    'funilaria': '🔧 Funilaria'
+                }[item];
+                
+                return `
+                    <tr>
+                        <td>${itemName}</td>
+                        <td>${statusNames[data.status]}</td>
+                        <td>${data.observations || '-'}</td>
+                    </tr>
+                `;
+            }).join('') + '<tr><td colspan="3" style="text-align: center; font-style: italic; color: #666;">-</td></tr>';
+            
+            return `
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <meta charset="UTF-8">
+                    <title>Relatório de Inspeção - ${report.basicData.veiculo}</title>
+                    <style>
+                        body { 
+                            margin: 0; 
+                            padding: 8px; 
+                            font-size: 7pt;
+                            font-family: Arial, sans-serif;
+                        }
+                        .header {
+                            text-align: center;
+                            margin-bottom: 8px;
+                            padding-bottom: 5px;
+                            border-bottom: 2px solid #2d5a27;
+                        }
+                        .header h1 {
+                            font-size: 14pt;
+                            color: #2d5a27;
+                            margin: 0;
+                        }
+                        .header h2 {
+                            font-size: 8pt;
+                            color: #666;
+                            margin: 2px 0;
+                        }
+                        .main-content { 
+                            display: grid;
+                            grid-template-columns: repeat(3, 1fr);
+                            gap: 6px;
+                            margin-bottom: 8px;
+                        }
+                        .info-section {
+                            background: #f8f9fa;
+                            border: 1px solid #ddd;
+                            border-radius: 3px;
+                            padding: 6px;
+                        }
+                        .info-section h3 {
+                            color: #2d5a27;
+                            font-size: 8pt;
+                            margin-bottom: 4px;
+                            border-left: 2px solid #2d5a27;
+                            padding-left: 4px;
+                        }
+                        .info-list {
+                            list-style: none;
+                            padding: 0;
+                            margin: 0;
+                        }
+                        .info-list li {
+                            background: white;
+                            padding: 2px 4px;
+                            margin-bottom: 2px;
+                            border-radius: 2px;
+                            font-size: 6pt;
+                            border-left: 1px solid #2d5a27;
+                        }
+                        .summary-box {
+                            background: #e9ecef;
+                            border: 1px solid #2d5a27;
+                            border-radius: 3px;
+                            padding: 6px;
+                            text-align: center;
+                        }
+                        .summary-title {
+                            font-size: 8pt;
+                            font-weight: bold;
+                            color: #2d5a27;
+                            margin-bottom: 4px;
+                        }
+                        .stat-item {
+                            background: white;
+                            padding: 2px 4px;
+                            margin-bottom: 2px;
+                            border-radius: 2px;
+                            font-size: 6pt;
+                            display: flex;
+                            justify-content: space-between;
+                        }
+                        .verification-tables-container {
+                            display: grid;
+                            grid-template-columns: 1fr 1fr;
+                            gap: 6px;
+                            margin-top: 8px;
+                        }
+                        .verification-table {
+                            width: 100%;
+                            border-collapse: collapse;
+                            background: white;
+                            border: 1px solid #ddd;
+                        }
+                        .verification-table th {
+                            background: #2d5a27;
+                            color: white;
+                            padding: 3px 2px;
+                            font-size: 7pt;
+                            text-align: left;
+                        }
+                        .verification-table td {
+                            padding: 2px;
+                            border: 1px solid #e0e0e0;
+                            font-size: 6pt;
+                            vertical-align: top;
+                        }
+                        .table-section {
+                            margin-top: 8px;
+                        }
+                        .table-section h3 {
+                            color: #2d5a27;
+                            font-size: 8pt;
+                            margin-bottom: 4px;
+                            text-align: center;
+                            border-left: 2px solid #2d5a27;
+                            padding-left: 4px;
+                        }
+                        @media print {
+                            body { 
+                                margin: 0; 
+                                padding: 8px; 
+                                font-size: 7pt;
+                            }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <h1>🚛 RIOGÁS</h1>
+                        <h2>Relatório de Check List - Loja Rio Grande da Serra</h2>
+                    </div>
+                    
+                    <div class="main-content">
+                        <div class="info-section">
+                            <h3>👤 Dados do Condutor</h3>
+                            <ul class="info-list">
+                                <li><strong>Nome:</strong> ${report.basicData.nome}</li>
+                                <li><strong>CNH:</strong> ${report.basicData.validadeCnh}</li>
+                                <li><strong>Veículo:</strong> ${report.basicData.veiculo}</li>
+                                <li><strong>Placa:</strong> ${report.basicData.placa}</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="info-section">
+                            <h3>📊 Dados da Inspeção</h3>
+                            <ul class="info-list">
+                                <li><strong>Mês:</strong> ${report.basicData.mes}</li>
+                                <li><strong>Data:</strong> ${dataRelatorioFormatted}</li>
+                                <li><strong>KM Última:</strong> ${kmUltima.toLocaleString('pt-BR')}</li>
+                                <li><strong>KM Próxima:</strong> ${kmProxima.toLocaleString('pt-BR')}</li>
+                                <li><strong>Diferença:</strong> ${diferenca.toLocaleString('pt-BR')} km</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="summary-box">
+                            <div class="summary-title">📊 Resumo da Inspeção</div>
+                            <div class="stat-item">
+                                <span style="color: #27ae60; font-weight: bold;">${okCount}</span>
+                                <span>✅ OK</span>
+                            </div>
+                            <div class="stat-item">
+                                <span style="color: #f39c12; font-weight: bold;">${atencaoCount}</span>
+                                <span>⚠️ Atenção</span>
+                            </div>
+                            <div class="stat-item">
+                                <span style="color: #e74c3c; font-weight: bold;">${problemaCount}</span>
+                                <span>❌ Problemas</span>
+                            </div>
+                            <div style="margin-top: 4px; font-size: 6pt; font-weight: bold;">🎯 Status: ${overallStatus}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="table-section">
+                        <h3>🔧 Detalhamento dos Itens Verificados</h3>
+                        <div class="verification-tables-container">
+                            <div>
+                                <table class="verification-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Item</th>
+                                            <th style="width: 60px;">Status</th>
+                                            <th>Observações</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${column1Rows}
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div>
+                                <table class="verification-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Item</th>
+                                            <th style="width: 60px;">Status</th>
+                                            <th>Observações</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${column2Rows}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    ${report.generalObservations && report.generalObservations.trim() ? `
+                    <div class="table-section">
+                        <h3>📝 Observações Gerais</h3>
+                        <div style="background: #f8f9fa; border: 1px solid #ddd; border-radius: 3px; padding: 8px; margin-top: 8px;">
+                            <p style="margin: 0; font-size: 8pt; line-height: 1.3; color: #333;">${report.generalObservations}</p>
+                        </div>
+                    </div>
+                    ` : ''}
+                    
+                    <div style="margin-top: 15px; text-align: center; font-size: 6pt; color: #666; border-top: 1px solid #ddd; padding-top: 8px;">
+                        <p>📅 Relatório gerado em ${dataRelatorioFormatted} às ${date.toLocaleTimeString('pt-BR')}</p>
+                        <p>🏢 Sistema Riogás - Loja Rio Grande da Serra</p>
+                    </div>
+                </body>
+                </html>
+            `;
+        }
+        
+        function hideReportModal() {
+            document.getElementById('view-report-modal').style.display = 'none';
+        }
+        
+        function hideConfirmModal() {
+            document.getElementById('confirm-modal').style.display = 'none';
+            currentReportToDelete = null;
+        }
+        
+        function clearForms() {
+            document.getElementById('vehicle-form').reset();
+            document.querySelectorAll('input[type="radio"]').forEach(radio => radio.checked = false);
+            document.querySelectorAll('textarea').forEach(textarea => textarea.value = '');
+            
+            // Clear general observations specifically
+            const generalObs = document.getElementById('observacoes-gerais');
+            if (generalObs) {
+                generalObs.value = '';
+            }
+            
+            calculateKM();
+        }
+        
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: ${type === 'success' ? '#4a7c59' : '#dc3545'};
+                color: white;
+                padding: 15px 20px;
+                border-radius: 10px;
+                box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+                z-index: 5000;
+                font-family: 'Poppins', sans-serif;
+                font-weight: 600;
+                max-width: 300px;
+                animation: slideIn 0.3s ease;
+                white-space: pre-line;
+            `;
+            notification.textContent = message;
+            
+            // Add animation keyframes
+            if (!document.querySelector('#notificationStyles')) {
+                const style = document.createElement('style');
+                style.id = 'notificationStyles';
+                style.textContent = `
+                    @keyframes slideIn {
+                        from { transform: translateX(100%); opacity: 0; }
+                        to { transform: translateX(0); opacity: 1; }
+                    }
+                    @keyframes slideOut {
+                        from { transform: translateX(0); opacity: 1; }
+                        to { transform: translateX(100%); opacity: 0; }
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 300);
+            }, 3000);
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9764951ab3b26262',t:'MTc1NjM5MjIyMi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
